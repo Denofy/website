@@ -17,7 +17,16 @@ test("Website: both languages, and everything a page loads is there", async () =
     for (const [, file] of body.matchAll(/(?:src|href)="(\/files\/[^"]+)"/g)) assert.equal((await fetch(base + file)).status, 200, file);
     for (const [, id] of body.matchAll(/href="[^":]*#([^"]+)"/g)) assert.ok(body.includes(`id="${id}"`), id);
     assert.ok(!body.includes("<script"));
+    assert.ok(!/ style="/.test(body), "the content security policy forbids styles in the page");
+    for (const [, file] of body.matchAll(/srcset="([^"]+)"/g)) assert.equal((await fetch(base + file)).status, 200, file);
   }
+});
+
+test("Website: files keep their address only as long as they stay the same", async () => {
+  const css = (await (await fetch(base)).text()).match(/href="(\/files\/site\.css\?v=\w+)"/)![1], cache = async (path: string) => (await fetch(base + path)).headers.get("cache-control")!;
+  assert.match(await cache(css), /immutable/);
+  assert.doesNotMatch(await cache("/files/site.css?v=old"), /immutable/);
+  assert.doesNotMatch(await cache("/files/site.css"), /immutable/);
 });
 
 test("Website: legal notice from the settings, unknown addresses, nothing but reading", async () => {
