@@ -8,7 +8,7 @@ import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { type Lang, texts } from "./texts.ts";
 
-const REPO = "https://github.com/Soup-97/Denofy", FORUM = process.env.FORUM_URL ?? "https://forum.denofy.com", SITE = process.env.SITE_URL ?? "https://denofy.com";
+const REPO = "https://github.com/Soup-97/Denofy", FORUM = process.env.FORUM_URL ?? "https://forum.denofy.com", SITE = process.env.SITE_URL ?? "https://denofy.com", DOCS = process.env.DOCS_URL ?? "https://docs.denofy.com";
 const operator = (process.env.SITE_OPERATOR ?? "").split("|").map((x) => x.trim()).filter(Boolean), email = process.env.SITE_EMAIL ?? "";
 const legal = operator.length > 0 && email !== "";
 
@@ -27,7 +27,11 @@ for (const f of ["forum", "forum-dark", "gallery", "download", "home", "phone"])
 for (const f of ["small", "found", "solved", "permissions"]) for (const x of ["", "-dark"]) add(`${f}${x}.webp`, `./images/${f}${x}.webp`);
 /** The version in the address changes with the file, so that browsers never show a new page with an old style sheet. */
 const link = (name: string) => `/files/${name}?v=${files.get(`/files/${name}`)!.v}`;
-const doc = (path: string) => `${REPO}/blob/main/${path}`;
+/** Texts name files of the source code. Those in docs/ are pages of the documentation, with the addresses of docs-site/docusaurus.config.ts, others are on GitHub. */
+const doc = (path: string) => {
+  const [, folder, name, part = ""] = path.match(/^docs\/(guide\/)?([\w-]+)\.md(#.*)?$/) ?? [];
+  return name ? `${DOCS}/${folder ?? "reference/"}${name.toLowerCase()}${part}` : `${REPO}/blob/main/${path}`;
+};
 
 function page(l: Lang, path: string, title: string, body: string, index = true): string {
   const t = texts[l], other: Lang = l === "en" ? "de" : "en";
@@ -80,7 +84,7 @@ function home(l: Lang): string {
 <section class="pale"><div class="in"><h2>${t.ownHead}</h2><p class="lead">${t.ownLead}</p><div class="own">${pairs(t.own)}<figure><figcaption>${t.codeHead}</figcaption>${code([EXAMPLE])}</figure></div></div></section>
 <section id="install"><div class="in run"><div><h2>${t.runHead}</h2><p>${t.runLead}</p>${code([`git clone ${REPO}`, "cd Denofy", "npm start"])}</div>
 <div><h2>${t.serverHead}</h2><p>${t.serverLead}</p>${code([`git clone ${REPO}`, "sudo sh Denofy/install.sh"])}</div>
-<p class="go"><a class="btn" href="${doc("docs/INSTALL.md")}">${t.docs}</a><a class="btn quiet" href="${REPO}">${t.source}</a></p></div></section>
+<p class="go"><a class="btn" href="${doc("docs/guide/install.md")}">${t.docs}</a><a class="btn quiet" href="${REPO}">${t.source}</a></p></div></section>
 <section class="pale"><div class="in split even"><div><h2>${t.stateHead}</h2><p>${t.state} <a href="${doc("ROADMAP.md")}">${t.roadmap}</a></p></div><div><h2>${t.joinHead}</h2><ul class="join">${t.join.map(([name, path]) => `<li><a href="${path ? `${REPO}/${path}` : FORUM}">${name}</a></li>`).join("")}</ul></div></div></section>`);
 }
 

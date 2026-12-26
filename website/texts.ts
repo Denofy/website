@@ -62,8 +62,8 @@ export const texts = {
     ownHead: "Make it your own",
     ownLead: "Start with colours and a logo. Go as far as you like.",
     own: [
-      ["Themes", "A theme is a single file with colours, fonts, layout and CSS. It contains no programs, so you can try one out safely.", "Write a theme", "docs/THEMES.md"],
-      ["Extensions", "They add functions through a stable interface and are switched on without a restart.", "Write an extension", "docs/EXTENSIONS.md"],
+      ["Themes", "A theme is a single file with colours, fonts, layout and CSS. It contains no programs, so you can try one out safely.", "Write a theme", "docs/guide/theme.md"],
+      ["Extensions", "They add functions through a stable interface and are switched on without a restart.", "Write an extension", "docs/guide/plugin.md"],
       ["API and webhooks", "A documented REST API with personal keys, signed webhooks, and messages for Discord and Slack.", "Connect other software", "docs/CONNECTING.md"],
     ],
     codeHead: "All the code of a small extension. It greets people above the forums",
@@ -78,8 +78,8 @@ export const texts = {
     joinHead: "Take part",
     join: [["Ask or suggest something in the forum", ""], ["Report a bug", "issues"], ["Help with the code", "blob/main/CONTRIBUTING.md"], ["Report a security hole in private", "blob/main/SECURITY.md"]],
     foot: { imprint: "Legal notice", privacy: "Privacy", note: "", columns: [
-      ["Denofy", [["Manual", "docs/MANUAL.md"], ["Installation", "docs/INSTALL.md"], ["Changes", "CHANGELOG.md"], ["Roadmap", "ROADMAP.md"]]],
-      ["Build", [["Extensions", "docs/EXTENSIONS.md"], ["Themes", "docs/THEMES.md"], ["API and webhooks", "docs/CONNECTING.md"], ["Translating", "docs/TRANSLATING.md"]]],
+      ["Denofy", [["Manual", "docs/MANUAL.md"], ["Installation", "docs/guide/install.md"], ["Changes", "CHANGELOG.md"], ["Roadmap", "ROADMAP.md"]]],
+      ["Build", [["Extensions", "docs/guide/plugin.md"], ["Themes", "docs/guide/theme.md"], ["API and webhooks", "docs/CONNECTING.md"], ["Translating", "docs/TRANSLATING.md"]]],
     ], community: "Community" },
     missing: "There is no page here", missingText: "Denofy has moved on: this address now belongs to the forum software.", home: "To the start page",
     imprint: { head: "Legal notice", law: "Information pursuant to § 5 DDG", contact: "Contact", content: "Responsible for the content pursuant to § 18 (2) MStV", dispute: "We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board." },
@@ -150,8 +150,8 @@ export const texts = {
     ownHead: "Mach es zu deinem",
     ownLead: "Fang mit Farben und Logo an. Geh so weit, wie du willst.",
     own: [
-      ["Themes", "Ein Theme ist eine einzige Datei mit Farben, Schriften, Layout und CSS. Es enthält keine Programme, du kannst es also gefahrlos ausprobieren.", "Ein Theme schreiben", "docs/THEMES.md"],
-      ["Erweiterungen", "Sie ergänzen Funktionen über eine stabile Schnittstelle und lassen sich ohne Neustart einschalten.", "Eine Erweiterung schreiben", "docs/EXTENSIONS.md"],
+      ["Themes", "Ein Theme ist eine einzige Datei mit Farben, Schriften, Layout und CSS. Es enthält keine Programme, du kannst es also gefahrlos ausprobieren.", "Ein Theme schreiben", "docs/guide/theme.md"],
+      ["Erweiterungen", "Sie ergänzen Funktionen über eine stabile Schnittstelle und lassen sich ohne Neustart einschalten.", "Eine Erweiterung schreiben", "docs/guide/plugin.md"],
       ["API und Webhooks", "Eine dokumentierte REST-API mit persönlichen Schlüsseln, signierte Webhooks und Nachrichten für Discord und Slack.", "Andere Software verbinden", "docs/CONNECTING.md"],
     ],
     codeHead: "Der ganze Code einer kleinen Erweiterung. Sie begrüßt alle über den Foren",
@@ -166,8 +166,8 @@ export const texts = {
     joinHead: "Mach mit",
     join: [["Im Forum fragen oder etwas vorschlagen", ""], ["Einen Fehler melden", "issues"], ["Am Code mitarbeiten", "blob/main/CONTRIBUTING.md"], ["Eine Sicherheitslücke vertraulich melden", "blob/main/SECURITY.md"]],
     foot: { imprint: "Impressum", privacy: "Datenschutz", note: "Die Dokumentation ist auf Englisch.", columns: [
-      ["Denofy", [["Handbuch", "docs/MANUAL.md"], ["Installation", "docs/INSTALL.md"], ["Änderungen", "CHANGELOG.md"], ["Roadmap", "ROADMAP.md"]]],
-      ["Entwickeln", [["Erweiterungen", "docs/EXTENSIONS.md"], ["Themes", "docs/THEMES.md"], ["API und Webhooks", "docs/CONNECTING.md"], ["Übersetzen", "docs/TRANSLATING.md"]]],
+      ["Denofy", [["Handbuch", "docs/MANUAL.md"], ["Installation", "docs/guide/install.md"], ["Änderungen", "CHANGELOG.md"], ["Roadmap", "ROADMAP.md"]]],
+      ["Entwickeln", [["Erweiterungen", "docs/guide/plugin.md"], ["Themes", "docs/guide/theme.md"], ["API und Webhooks", "docs/CONNECTING.md"], ["Übersetzen", "docs/TRANSLATING.md"]]],
     ], community: "Community" },
     missing: "Hier gibt es keine Seite", missingText: "Denofy hat sich verändert: Unter dieser Adresse findest du jetzt die Forensoftware.", home: "Zur Startseite",
     imprint: { head: "Impressum", law: "Angaben gemäß § 5 DDG", contact: "Kontakt", content: "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV", dispute: "Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen." },

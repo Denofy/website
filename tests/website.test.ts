@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import type { AddressInfo } from "node:net";
+import { join } from "node:path";
 import { after, before, test } from "node:test";
 
 process.env.SITE_OPERATOR = "Jane <Doe>|1 Example Street";
@@ -19,6 +21,16 @@ test("Website: both languages, and everything a page loads is there", async () =
     assert.ok(!body.includes("<script"));
     assert.ok(!/ style="/.test(body), "the content security policy forbids styles in the page");
     for (const [, file] of body.matchAll(/srcset="([^"]+)"/g)) assert.equal((await fetch(base + file)).status, 200, file);
+  }
+});
+
+test("Website: links to the documentation lead to pages that exist", async () => {
+  for (const path of ["/", "/de/"]) {
+    const body = await (await fetch(base + path)).text(), links = [...body.matchAll(/href="https:\/\/docs\.denofy\.com\/(guide|reference)\/([\w-]+)[#"]/g)];
+    assert.ok(links.length > 10);
+    for (const [link, kind, name] of links) assert.ok(existsSync(join(import.meta.dirname, "../docs", kind === "guide" ? `guide/${name}.md` : `${name.toUpperCase()}.md`)), link);
+    assert.ok(!body.includes("/blob/main/docs/"));
+    assert.ok(body.includes('href="https://github.com/Soup-97/Denofy/blob/main/CHANGELOG.md"'));
   }
 });
 
