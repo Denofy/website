@@ -2,6 +2,7 @@
  * The website at denofy.com: explains the software and links to the forum. No dependencies, no cookies, no scripts.
  * SITE_OPERATOR (lines separated by "|") and SITE_EMAIL fill the legal notice, so that no address is in the source code.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
@@ -15,37 +16,72 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const at = (l: Lang, path = "/") => (l === "de" ? "/de" : "") + path;
 
 const TYPES: Record<string, string> = { css: "text/css; charset=utf-8", svg: "image/svg+xml", png: "image/png", webp: "image/webp", woff2: "font/woff2" };
-const files = new Map<string, { type: string; body: Buffer }>();
-const add = (name: string, from: string) => files.set(`/files/${name}`, { type: TYPES[name.split(".").at(-1)!], body: readFileSync(fileURLToPath(new URL(from, import.meta.url))) });
+const files = new Map<string, { type: string; body: Buffer; v: string }>();
+const add = (name: string, from: string) => {
+  const body = readFileSync(fileURLToPath(new URL(from, import.meta.url)));
+  files.set(`/files/${name}`, { type: TYPES[name.split(".").at(-1)!], body, v: createHash("sha256").update(body).digest("hex").slice(0, 10) });
+};
 add("site.css", "./site.css");
 for (const f of ["icon.svg", "icon-192.png", "geist-latin.woff2", "geist-latin-ext.woff2"]) add(f, `../public/${f}`);
-for (const f of ["forum", "topic", "gallery", "home", "admin", "phone"]) add(`${f}.webp`, `../docs/images/${f}.webp`);
+for (const f of ["forum", "forum-dark", "gallery", "download", "home", "phone"]) add(`${f}.webp`, `../docs/images/${f}.webp`);
+for (const f of ["small", "found", "solved", "permissions"]) for (const x of ["", "-dark"]) add(`${f}${x}.webp`, `./images/${f}${x}.webp`);
+/** The version in the address changes with the file, so that browsers never show a new page with an old style sheet. */
+const link = (name: string) => `/files/${name}?v=${files.get(`/files/${name}`)!.v}`;
+const doc = (path: string) => `${REPO}/blob/main/${path}`;
 
 function page(l: Lang, path: string, title: string, body: string, index = true): string {
   const t = texts[l], other: Lang = l === "en" ? "de" : "en";
+  const links = `<a href="${at(l)}#features">${t.nav.features}</a><a href="${doc("docs/MANUAL.md")}">${t.nav.docs}</a><a href="${FORUM}">${t.nav.forum}</a><a href="${REPO}">GitHub</a><a href="${at(other, index ? path : "/")}" lang="${other}" hreflang="${other}">${t.nav.other}</a>`;
   return `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(t.description)}">${index ? `
 <link rel="canonical" href="${SITE}${at(l, path)}"><link rel="alternate" hreflang="en" href="${SITE}${at("en", path)}"><link rel="alternate" hreflang="de" href="${SITE}${at("de", path)}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(t.description)}"><meta property="og:image" content="${SITE}/files/forum.webp"><meta property="og:type" content="website">` : `<meta name="robots" content="noindex">`}
-<link rel="icon" href="/files/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/files/icon-192.png"><link rel="stylesheet" href="/files/site.css"></head>
-<body><header><div class="in"><a class="brand" href="${at(l)}"><img src="/files/icon.svg" alt="" width="36" height="36">Denofy</a>
-<nav><a class="wide" href="${at(l)}#features">${t.nav.features}</a><a class="wide" href="${at(l)}#install">${t.nav.run}</a><a href="${FORUM}">${t.nav.forum}</a><a class="wide" href="${REPO}">GitHub</a><a href="${at(other, index ? path : "/")}" lang="${other}" hreflang="${other}">${t.nav.other}</a></nav></div></header>
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(t.description)}"><meta property="og:image" content="${SITE}/files/forum.webp"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${at(l, path)}"><meta name="twitter:card" content="summary_large_image">` : `<meta name="robots" content="noindex">`}
+<link rel="icon" href="${link("icon.svg")}" type="image/svg+xml"><link rel="apple-touch-icon" href="${link("icon-192.png")}"><link rel="stylesheet" href="${link("site.css")}"></head>
+<body><header><div class="in"><a class="brand" href="${at(l)}"><img src="${link("icon.svg")}" alt="" width="36" height="36">Denofy</a>
+<nav class="wide">${links}<a class="btn" href="${at(l)}#install">${t.nav.run}</a></nav>
+<details class="menu"><summary>${t.nav.menu}</summary><nav><a href="${at(l)}#install">${t.nav.run}</a>${links}</nav></details></div></header>
 <main>${body}</main>
-<footer><div class="in"><span>© ${new Date().getFullYear()} Denofy</span><nav><a href="${FORUM}">${t.nav.forum}</a><a href="${REPO}">GitHub</a><a href="${REPO}/blob/main/docs/MANUAL.md">${t.foot.manual}</a>${legal ? `<a href="${at(l, "/imprint")}">${t.foot.imprint}</a><a href="${at(l, "/privacy")}">${t.foot.privacy}</a>` : ""}</nav></div></footer></body></html>`;
+<footer><div class="in"><div class="cols"><a class="brand" href="${at(l)}"><img src="${link("icon.svg")}" alt="" width="36" height="36">Denofy</a>
+${t.foot.columns.map(([head, items]) => `<nav aria-label="${head}"><h2>${head}</h2>${(items as string[][]).map(([name, path]) => `<a href="${doc(path)}">${name}</a>`).join("")}</nav>`).join("")}
+<nav aria-label="${t.foot.community}"><h2>${t.foot.community}</h2><a href="${FORUM}">${t.nav.forum}</a><a href="${REPO}">GitHub</a>${legal ? `<a href="${at(l, "/imprint")}">${t.foot.imprint}</a><a href="${at(l, "/privacy")}">${t.foot.privacy}</a>` : ""}</nav></div>
+<p>© ${new Date().getFullYear()} Denofy. ${t.foot.note}</p></div></footer></body></html>`;
 }
+
+const EXAMPLE = `import { html, type Extension } from "../../src/extension.ts";
+
+export default {
+  setup(api) {
+    api.settings([{
+      name: "text", label: "Greeting",
+      value: "Be kind to each other.",
+    }]);
+    api.block("home.top", () =>
+      html\`<p class="note">\${api.option("text")}</p>\`);
+  },
+} satisfies Extension;`;
 
 function home(l: Lang): string {
   const t = texts[l], code = (lines: string[]) => `<pre tabindex="0"><code>${lines.map(esc).join("\n")}</code></pre>`;
-  const shot = (name: string, alt: string, lazy = true) => `<img src="/files/${name}.webp" alt="${esc(alt)}" width="1800" height="1125"${lazy ? ' loading="lazy"' : ""}>`;
+  const img = (name: string, alt: string, w: number, h: number) => `<img src="${link(`${name}.webp`)}" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy">`;
+  const both = (name: string, alt: string, w: number, h: number) => `<picture><source media="(prefers-color-scheme: dark)" srcset="${link(`${name}-dark.webp`)}">${img(name, alt, w, h)}</picture>`;
+  const more = (label?: string, path?: string) => label && path ? ` <a href="${doc(path)}">${label}</a>` : "";
+  const pairs = (list: string[][]) => `<dl>${list.map(([a, b, label, path]) => `<div><dt>${a}</dt><dd>${b}${more(label, path)}</dd></div>`).join("")}</dl>`;
+  const small = "(max-width: 860px)", dark = "(prefers-color-scheme: dark)";
   return page(l, "/", t.title, `
-<section class="hero"><div class="in"><h1>${t.head}</h1><p>${t.lead}</p><p class="go"><a class="btn" href="#install">${t.install}</a><a class="btn quiet" href="${FORUM}">${t.visit}</a></p>${shot("forum", t.shot, false)}</div></section>
-<section id="features"><div class="in"><h2>${t.partsHead}</h2><p class="lead">${t.partsLead}</p><ul class="parts">${t.parts.map(([img, head, text, alt]) => `<li>${shot(img, alt)}<h3>${head}</h3><p>${text}</p></li>`).join("")}</ul></div></section>
-<section class="phone"><div class="in"><div><h2>${t.phoneHead}</h2><p>${t.phoneText}</p></div><img src="/files/phone.webp" alt="${esc(t.phoneShot)}" width="1680" height="1067" loading="lazy"></div></section>
-<section><div class="in"><h2>${t.whyHead}</h2><dl>${t.why.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></div></section>
-<section id="install" class="run"><div class="in"><div><h2>${t.runHead}</h2><p>${t.runLead}</p>${code([`git clone ${REPO}`, "cd Denofy", "npm start"])}</div>
+<section class="hero"><div class="in"><div class="say"><h1>${t.head}</h1><p>${t.lead}</p><p class="go"><a class="btn" href="#install">${t.install}</a><a class="btn quiet" href="${FORUM}">${t.visit}</a></p><p class="facts">${t.facts}</p></div>
+<picture><source media="${small} and ${dark}" srcset="${link("small-dark.webp")}" width="780" height="1280"><source media="${small}" srcset="${link("small.webp")}" width="780" height="1280"><source media="${dark}" srcset="${link("forum-dark.webp")}"><img src="${link("forum.webp")}" alt="${esc(t.shot)}" width="1800" height="1125"></picture></div></section>
+<section><div class="in split"><div><h2>${t.foundHead}</h2>${t.found.map((x) => `<p>${x}</p>`).join("")}</div><div class="trail">${both("found", t.foundShot, 1520, 400)}${both("solved", t.solvedShot, 1520, 960)}</div></div></section>
+<section id="features" class="pale"><div class="in"><h2>${t.partsHead}</h2><p class="lead">${t.partsLead}</p><ul class="parts">${t.parts.map(([name, head, body, alt]) => `<li>${name ? `<div class="crop ${name}">${img(name, alt, 1800, 1125)}</div>` : ""}<h3>${head}</h3><p>${body}</p></li>`).join("")}</ul></div></section>
+<section><div class="in"><h2>${t.rightsHead}</h2><div class="rights">${pairs(t.rights)}${both("permissions", t.rightsShot, 1800, 1080)}</div></div></section>
+<section class="phone pale"><div class="in"><div><h2>${t.phoneHead}</h2><p>${t.phoneText}</p></div>${img("phone", t.phoneShot, 1680, 1067)}</div></section>
+<section><div class="in"><h2>${t.allHead}</h2><div class="all">${t.all.map(([head, items]) => `<div><h3>${head}</h3><ul>${(items as string[]).map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("")}</div></div></section>
+<section class="speed"><div class="in split"><div><h2>${t.speedHead}</h2><p>${t.speed}</p><p><a href="${doc("docs/PERFORMANCE.md")}">${t.speedLink}</a></p></div><div><table>${t.speedRows.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</table><p class="note">${t.speedNote}</p></div></div></section>
+<section><div class="in"><h2>${t.whyHead}</h2>${pairs(t.why)}</div></section>
+<section class="pale"><div class="in"><h2>${t.ownHead}</h2><p class="lead">${t.ownLead}</p><div class="own">${pairs(t.own)}<figure><figcaption>${t.codeHead}</figcaption>${code([EXAMPLE])}</figure></div></div></section>
+<section id="install"><div class="in run"><div><h2>${t.runHead}</h2><p>${t.runLead}</p>${code([`git clone ${REPO}`, "cd Denofy", "npm start"])}</div>
 <div><h2>${t.serverHead}</h2><p>${t.serverLead}</p>${code([`git clone ${REPO}`, "sudo sh Denofy/install.sh"])}</div>
-<p class="go"><a class="btn" href="${REPO}/blob/main/docs/INSTALL.md">${t.docs}</a><a class="btn quiet" href="${REPO}">${t.source}</a></p></div></section>
-<section><div class="in state"><h2>${t.stateHead}</h2><p>${t.state} <a href="${REPO}/blob/main/ROADMAP.md">${t.roadmap}</a></p></div></section>`);
+<p class="go"><a class="btn" href="${doc("docs/INSTALL.md")}">${t.docs}</a><a class="btn quiet" href="${REPO}">${t.source}</a></p></div></section>
+<section class="pale"><div class="in split even"><div><h2>${t.stateHead}</h2><p>${t.state} <a href="${doc("ROADMAP.md")}">${t.roadmap}</a></p></div><div><h2>${t.joinHead}</h2><ul class="join">${t.join.map(([name, path]) => `<li><a href="${path ? `${REPO}/${path}` : FORUM}">${name}</a></li>`).join("")}</ul></div></div></section>`);
 }
 
 const text = (body: string) => `<section><div class="in text">${body}</div></section>`;
@@ -75,14 +111,14 @@ export const server = createServer((q, r) => {
   const send = (status: number, type: string, body: string | Buffer, cache = "no-cache") => { r.writeHead(status, { ...HEADERS, "Content-Type": type, "Cache-Control": cache, "Content-Length": Buffer.byteLength(body) }); r.end(q.method === "HEAD" ? undefined : body); };
   const go = (to: string) => { r.writeHead(301, { ...HEADERS, Location: to }); r.end(); };
   if (q.method !== "GET" && q.method !== "HEAD") return send(405, "text/plain", "Only GET");
-  const path = (q.url ?? "/").split("?")[0];
+  const [path, query] = (q.url ?? "/").split("?");
   if (path === "/health") return send(200, "text/plain", "ok");
   if (q.headers.host?.startsWith("www.")) return go(SITE + (pages.has(path) ? path : "/"));
   if (path === "/de") return go("/de/");
   if (path === "/robots.txt") return send(200, "text/plain", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   if (path === "/sitemap.xml") return send(200, "application/xml", `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...pages.keys()].map((p) => `<url><loc>${SITE}${p}</loc></url>`).join("")}</urlset>`);
   const file = files.get(path);
-  if (file) return send(200, file.type, file.body, "public, max-age=3600");
+  if (file) return send(200, file.type, file.body, query === `v=${file.v}` ? "public, max-age=31536000, immutable" : "public, max-age=3600");
   const found = pages.get(path);
   if (found) return send(200, "text/html; charset=utf-8", found);
   send(404, "text/html; charset=utf-8", missing(path.startsWith("/de/") ? "de" : "en"));
