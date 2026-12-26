@@ -12,7 +12,7 @@ The texts are in [texts.ts](texts.ts). These variables are optional:
 | --- | --- |
 | `SITE_OPERATOR` | Name and address for the legal notice, lines separated by <code>&#124;</code> |
 | `SITE_EMAIL` | Email address for the legal notice. Without both, there is no legal notice and no privacy page |
-| `SITE_URL`, `FORUM_URL` | Other addresses than denofy.com and forum.denofy.com |
+| `SITE_URL`, `FORUM_URL`, `DOCS_URL` | Other addresses than denofy.com, forum.denofy.com and docs.denofy.com |
 | `PORT`, `HOST` | Where it listens, by default `127.0.0.1:8080` |
 
 For Docker, build in the folder above: `docker build -f website/Dockerfile .`
