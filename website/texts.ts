@@ -9,7 +9,7 @@ export const texts = {
     head: "The forum for communities that want to keep what they know",
     lead: "Chats scroll away. In a Denofy forum, a good answer is still there in five years, and can be found. Free, open source, on your own server.",
     install: "Install Denofy", visit: "Visit our forum",
-    shot: "First page of a Denofy forum: menu at the top, forums as tables with their latest posts, the community at the right",
+    shot: "First page of a Denofy forum: menu and forums at the left, the list of forums with their latest posts, the community at the right",
     partsHead: "One place for everything your community makes",
     partsLead: "All parts share the same members, permissions, search and moderation. What you don't need never appears.",
     parts: [
@@ -55,7 +55,7 @@ export const texts = {
     head: "Das Forum für Communitys, die ihr Wissen behalten wollen",
     lead: "Chats rauschen vorbei. In einem Denofy-Forum ist eine gute Antwort auch in fünf Jahren noch da und lässt sich finden. Kostenlos, quelloffen, auf deinem eigenen Server.",
     install: "Denofy installieren", visit: "Zu unserem Forum",
-    shot: "Startseite eines Denofy-Forums: oben das Menü, die Foren als Tabellen mit den neuesten Beiträgen, rechts die Community",
+    shot: "Startseite eines Denofy-Forums: links Menü und Foren, in der Mitte die Foren mit ihren neuesten Beiträgen, rechts die Community",
     partsHead: "Ein Ort für alles, was deine Community macht",
     partsLead: "Alle Bereiche teilen sich Mitglieder, Rechte, Suche und Moderation. Was du nicht brauchst, taucht nie auf.",
     parts: [
