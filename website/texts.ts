@@ -14,7 +14,7 @@ export const texts = {
     foundHead: "Asked once, found for years",
     found: [
       "Every post has an address that stays. Search engines can read public topics, without an account.",
-      "Similar topics appear while somebody types a title. The solution is marked, and the search says which topics are solved.",
+      "Similar topics appear while somebody types a title, and below every topic for those who read on. The solution is marked, and the search says which topics are solved.",
     ],
     foundShot: "The search finds a solved topic", solvedShot: "The marked solution between the other replies of the topic",
     partsHead: "One place for everything your community makes",
@@ -102,7 +102,7 @@ export const texts = {
     foundHead: "Einmal gefragt, jahrelang gefunden",
     found: [
       "Jeder Beitrag hat eine Adresse, die bleibt. Suchmaschinen können öffentliche Themen lesen, ganz ohne Konto.",
-      "Schon beim Tippen eines Titels erscheinen ähnliche Themen. Die Lösung ist markiert, und die Suche zeigt, welche Themen gelöst sind.",
+      "Schon beim Tippen eines Titels erscheinen ähnliche Themen, und unter jedem Thema stehen sie zum Weiterlesen. Die Lösung ist markiert, und die Suche zeigt, welche Themen gelöst sind.",
     ],
     foundShot: "Die Suche findet ein gelöstes Thema", solvedShot: "Die markierte Lösung zwischen den anderen Antworten des Themas",
     partsHead: "Ein Ort für alles, was deine Community macht",
