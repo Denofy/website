@@ -30,7 +30,7 @@ test("Website: links to the documentation lead to pages that exist", async () =>
     assert.ok(links.length > 10);
     for (const [link, kind, name] of links) assert.ok(existsSync(join(import.meta.dirname, "../docs", kind === "guide" ? `guide/${name}.md` : `${name.toUpperCase()}.md`)), link);
     assert.ok(!body.includes("/blob/main/docs/"));
-    assert.ok(body.includes('href="https://github.com/Soup-97/Denofy/blob/main/CHANGELOG.md"'));
+    assert.ok(body.includes('href="https://github.com/Denofy/Denofy/blob/main/CHANGELOG.md"'));
   }
 });
 

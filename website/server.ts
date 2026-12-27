@@ -8,7 +8,7 @@ import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { type Lang, texts } from "./texts.ts";
 
-const REPO = "https://github.com/Soup-97/Denofy", FORUM = process.env.FORUM_URL ?? "https://forum.denofy.com", SITE = process.env.SITE_URL ?? "https://denofy.com", DOCS = process.env.DOCS_URL ?? "https://docs.denofy.com";
+const REPO = "https://github.com/Denofy/Denofy", FORUM = process.env.FORUM_URL ?? "https://forum.denofy.com", SITE = process.env.SITE_URL ?? "https://denofy.com", DOCS = process.env.DOCS_URL ?? "https://docs.denofy.com";
 const operator = (process.env.SITE_OPERATOR ?? "").split("|").map((x) => x.trim()).filter(Boolean), email = process.env.SITE_EMAIL ?? "";
 const legal = operator.length > 0 && email !== "";
 
