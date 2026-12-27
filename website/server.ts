@@ -41,7 +41,7 @@ function page(l: Lang, path: string, title: string, body: string, index = true):
 <link rel="canonical" href="${SITE}${at(l, path)}"><link rel="alternate" hreflang="en" href="${SITE}${at("en", path)}"><link rel="alternate" hreflang="de" href="${SITE}${at("de", path)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(t.description)}"><meta property="og:image" content="${SITE}/files/forum.webp"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${at(l, path)}"><meta name="twitter:card" content="summary_large_image">` : `<meta name="robots" content="noindex">`}
 <link rel="icon" href="${link("icon.svg")}" type="image/svg+xml"><link rel="apple-touch-icon" href="${link("icon-192.png")}"><link rel="stylesheet" href="${link("site.css")}"></head>
-<body><header><div class="in"><a class="brand" href="${at(l)}"><img src="${link("icon.svg")}" alt="" width="36" height="36">Denofy</a>
+<body><header><div class="in"><a class="brand" href="${at(l)}"><img src="${link("icon.svg")}" alt="" width="36" height="36">Denofy <small>Beta</small></a>
 <nav class="wide">${links}<a class="btn" href="${at(l)}#install">${t.nav.run}</a></nav>
 <details class="menu"><summary>${t.nav.menu}</summary><nav><a href="${at(l)}#install">${t.nav.run}</a>${links}</nav></details></div></header>
 <main>${body}</main>
