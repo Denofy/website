@@ -63,7 +63,7 @@ export const texts = {
     ownLead: "Start with colours and a logo. Go as far as you like.",
     own: [
       ["Themes", "A theme is a single file with colours, fonts, layout and CSS. It contains no programs, so you can try one out safely.", "Write a theme", "docs/guide/theme.md"],
-      ["Extensions", "They add functions through a stable interface and are switched on without a restart.", "Write an extension", "docs/guide/plugin.md"],
+      ["Extensions", "They add functions through a stable interface and are switched on without a restart. An official one lets your members share plugins and themes.", "Write an extension", "docs/guide/plugin.md"],
       ["API and webhooks", "A documented REST API with personal keys, signed webhooks, and messages for Discord and Slack.", "Connect other software", "docs/CONNECTING.md"],
     ],
     codeHead: "All the code of a small extension. It greets people above the forums",
@@ -152,7 +152,7 @@ export const texts = {
     ownLead: "Fang mit Farben und Logo an. Geh so weit, wie du willst.",
     own: [
       ["Themes", "Ein Theme ist eine einzige Datei mit Farben, Schriften, Layout und CSS. Es enthält keine Programme, du kannst es also gefahrlos ausprobieren.", "Ein Theme schreiben", "docs/guide/theme.md"],
-      ["Erweiterungen", "Sie ergänzen Funktionen über eine stabile Schnittstelle und lassen sich ohne Neustart einschalten.", "Eine Erweiterung schreiben", "docs/guide/plugin.md"],
+      ["Erweiterungen", "Sie ergänzen Funktionen über eine stabile Schnittstelle und lassen sich ohne Neustart einschalten. Mit einer offiziellen teilen deine Mitglieder Plugins und Themes.", "Eine Erweiterung schreiben", "docs/guide/plugin.md"],
       ["API und Webhooks", "Eine dokumentierte REST-API mit persönlichen Schlüsseln, signierte Webhooks und Nachrichten für Discord und Slack.", "Andere Software verbinden", "docs/CONNECTING.md"],
     ],
     codeHead: "Der ganze Code einer kleinen Erweiterung. Sie begrüßt alle über den Foren",
