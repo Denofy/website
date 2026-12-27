@@ -1,0 +1,13 @@
+{
+  "name": "denofy-website",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "The website at denofy.com",
+  "type": "module",
+  "engines": { "node": ">=22.20" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts"
+  }
+}

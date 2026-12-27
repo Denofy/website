@@ -1,0 +1,35 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm test
+        env:
+          CHECK_DOCS: "1"
+      - run: npm install --prefix "$RUNNER_TEMP/ts" typescript@6.0.3 @types/node@22
+      - run: node "$RUNNER_TEMP/ts/node_modules/typescript/lib/tsc.js" -p . --typeRoots "$RUNNER_TEMP/ts/node_modules/@types" --types node
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t denofy-website .
+      - name: Start it and open some pages
+        run: |
+          docker run -d --name website -p 8080:8080 denofy-website
+          for i in $(seq 20); do curl -fs http://127.0.0.1:8080/health && break; sleep 1; done
+          for page in / /de/ /files/forum.webp /files/icon.svg; do curl -fsS -o /dev/null "http://127.0.0.1:8080$page"; done

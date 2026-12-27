@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import type { AddressInfo } from "node:net";
-import { join } from "node:path";
 import { after, before, test } from "node:test";
 
 process.env.SITE_OPERATOR = "Jane <Doe>|1 Example Street";
 process.env.SITE_EMAIL = "jane@example.org";
-const { server } = await import("../website/server.ts");
+const { server } = await import("../server.ts");
 let base = "";
 before(() => new Promise<void>((done) => { server.listen(0, "127.0.0.1", () => { base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`; done(); }); }));
 after(() => { server.closeAllConnections(); server.close(); });
@@ -24,14 +22,19 @@ test("Website: both languages, and everything a page loads is there", async () =
   }
 });
 
-test("Website: links to the documentation lead to pages that exist", async () => {
+test("Website: links to the documentation have its addresses", async () => {
   for (const path of ["/", "/de/"]) {
-    const body = await (await fetch(base + path)).text(), links = [...body.matchAll(/href="https:\/\/docs\.denofy\.com\/(guide|reference)\/([\w-]+)[#"]/g)];
-    assert.ok(links.length > 10);
-    for (const [link, kind, name] of links) assert.ok(existsSync(join(import.meta.dirname, "../docs", kind === "guide" ? `guide/${name}.md` : `${name.toUpperCase()}.md`)), link);
+    const body = await (await fetch(base + path)).text();
+    assert.ok([...body.matchAll(/href="https:\/\/docs\.denofy\.com\/(guide|reference)\/[\w-]+[#"]/g)].length > 10);
     assert.ok(!body.includes("/blob/main/docs/"));
     assert.ok(body.includes('href="https://github.com/Denofy/Denofy/blob/main/CHANGELOG.md"'));
   }
+});
+
+test("Website: the pages of the documentation exist", { skip: !process.env.CHECK_DOCS && "needs the internet, set CHECK_DOCS=1" }, async () => {
+  const links = new Set<string>();
+  for (const path of ["/", "/de/"]) for (const [, link] of (await (await fetch(base + path)).text()).matchAll(/href="(https:\/\/docs\.denofy\.com\/[^"#]+)/g)) links.add(link);
+  for (const link of links) assert.equal((await fetch(link)).status, 200, link);
 });
 
 test("Website: files keep their address only as long as they stay the same", async () => {

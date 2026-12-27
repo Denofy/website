@@ -22,12 +22,12 @@ const add = (name: string, from: string) => {
   files.set(`/files/${name}`, { type: TYPES[name.split(".").at(-1)!], body, v: createHash("sha256").update(body).digest("hex").slice(0, 10) });
 };
 add("site.css", "./site.css");
-for (const f of ["icon.svg", "icon-192.png", "geist-latin.woff2", "geist-latin-ext.woff2"]) add(f, `../public/${f}`);
-for (const f of ["forum", "forum-dark", "gallery", "download", "home", "phone"]) add(`${f}.webp`, `../docs/images/${f}.webp`);
+for (const f of ["icon.svg", "icon-192.png", "geist-latin.woff2", "geist-latin-ext.woff2"]) add(f, `./public/${f}`);
+for (const f of ["forum", "forum-dark", "gallery", "download", "home", "phone"]) add(`${f}.webp`, `./images/${f}.webp`);
 for (const f of ["small", "found", "solved", "permissions"]) for (const x of ["", "-dark"]) add(`${f}${x}.webp`, `./images/${f}${x}.webp`);
 /** The version in the address changes with the file, so that browsers never show a new page with an old style sheet. */
 const link = (name: string) => `/files/${name}?v=${files.get(`/files/${name}`)!.v}`;
-/** Texts name files of the source code. Those in docs/ are pages of the documentation, with the addresses of docs-site/docusaurus.config.ts, others are on GitHub. */
+/** Texts name files. Those in docs/ are in Denofy/docs and lead to the pages of the documentation, with the addresses of its docusaurus.config.ts. Others are in the source code of the forum. */
 const doc = (path: string) => {
   const [, folder, name, part = ""] = path.match(/^docs\/(guide\/)?([\w-]+)\.md(#.*)?$/) ?? [];
   return name ? `${DOCS}/${folder ?? "reference/"}${name.toLowerCase()}${part}` : `${REPO}/blob/main/${path}`;
