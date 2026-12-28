@@ -1,7 +1,7 @@
 # The website at denofy.com: docker build -t denofy-website .
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json LICENSE server.ts texts.ts site.css ./
+COPY package.json LICENSE server.ts texts.ts site.css look.js site.js ./
 COPY images ./images
 COPY public ./public
 USER node

@@ -1,6 +1,8 @@
 # denofy.com
 
-The website of [Denofy](https://github.com/Denofy/Denofy), online at [denofy.com](https://denofy.com). It explains the software and links to the [forum](https://forum.denofy.com) and the [documentation](https://docs.denofy.com). One small server without dependencies, in English and German. Icon and font in `public/` are those of the forum. The pictures in `images/` show the sample content of `npm run seed` in the forum.
+The website of [Denofy](https://github.com/Denofy/Denofy), online at [denofy.com](https://denofy.com). It explains the software and links to the [forum](https://forum.denofy.com) and the [documentation](https://docs.denofy.com). One small server without dependencies, in English and German. Icon and font in `public/` are those of the forum. The pictures and recordings in `images/` show the sample content of `npm run seed` in the forum, each one in light and dark. Recordings are animated WebP files, which play like a GIF at a fraction of its size, and each has a still picture next to it.
+
+The page can be read and used without JavaScript. [look.js](look.js) sets the chosen look before the page is drawn, [site.js](site.js) does the rest: the switch for light and dark with the ink of the forum, menus, and buttons to stop recordings.
 
 ```bash
 npm start

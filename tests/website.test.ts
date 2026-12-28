@@ -16,7 +16,9 @@ test("Website: both languages, and everything a page loads is there", async () =
     assert.ok(body.includes(`<html lang="${lang}">`) && body.includes("https://forum.denofy.com") && !body.includes("undefined"));
     for (const [, file] of body.matchAll(/(?:src|href)="(\/files\/[^"]+)"/g)) assert.equal((await fetch(base + file)).status, 200, file);
     for (const [, id] of body.matchAll(/href="[^":]*#([^"]+)"/g)) assert.ok(body.includes(`id="${id}"`), id);
-    assert.ok(!body.includes("<script"));
+    for (const [tag] of body.matchAll(/<script[^>]*>[^<]?/g)) assert.match(tag, /^<script src="\/files\/[^"]+"( defer)?>$/, "the content security policy forbids scripts in the page");
+    for (const [, file] of body.matchAll(/data-still="([^"]+)"/g)) assert.equal((await fetch(base + file)).status, 200, file);
+    assert.equal(body.match(/class="on-light"/g)?.length, body.match(/class="on-dark"/g)?.length);
     assert.ok(!/ style="/.test(body), "the content security policy forbids styles in the page");
     for (const [, file] of body.matchAll(/srcset="([^"]+)"/g)) assert.equal((await fetch(base + file)).status, 200, file);
   }
