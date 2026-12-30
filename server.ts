@@ -23,7 +23,7 @@ const add = (name: string, from: string) => {
 };
 for (const f of ["site.css", "look.js", "site.js"]) add(f, `./${f}`);
 for (const f of ["icon.svg", "icon-192.png", "geist-latin.woff2", "geist-latin-ext.woff2"]) add(f, `./public/${f}`);
-const CLIPS = ["reply", "search", "style", "phone"], STILLS = ["gallery", "download", "home", "blogs", "data", "permissions"];
+const CLIPS = ["reply", "search", "style", "phone"], STILLS = ["gallery", "download", "home", "blogs", "data", "permissions", ...["check", "database", "account"].flatMap((x) => [`installer-${x}`, `installer-${x}-de`])];
 for (const f of ["forum", ...[...STILLS, ...CLIPS, ...CLIPS.map((x) => `${x}@`)].flatMap((x) => [x.replace("@", "-still"), x.replace("@", "") + "-dark" + (x.endsWith("@") ? "-still" : "")])]) add(`${f}.webp`, `./images/${f}.webp`);
 /** The version in the address changes with the file, so that browsers never show a new page with an old style sheet. */
 const link = (name: string) => `/files/${name}?v=${files.get(`/files/${name}`)!.v}`;
@@ -107,8 +107,9 @@ ${clip("reply", t.shot, 1440, 900, "large")}${clip("phone", t.phoneShot, 560, 11
 <section id="speed" class="speed"><div class="in split"><div><h2>${t.speedHead}</h2><p>${t.speed}</p><p><a href="${doc("docs/PERFORMANCE.md")}">${t.speedLink}</a></p></div><div><table>${t.speedRows.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</table><p class="note">${t.speedNote}</p></div></div></section>
 <section id="all"><div class="in"><h2>${t.allHead}</h2><div class="all">${t.all.map(([head, items]) => `<div><h3>${head}</h3><ul>${(items as string[]).map((x) => `<li>${icon("check")}${x}</li>`).join("")}</ul></div>`).join("")}</div></div></section>
 <section id="run" class="pale"><div class="in"><h2>${t.whyHead}</h2>${pairs(t.why)}</div></section>
-<section id="install"><div class="in run"><div><h2>${t.runHead}</h2><p>${t.runLead}</p>${code(["docker run -d --name denofy-try -p 127.0.0.1:5432:5432 \\", "  -e POSTGRES_USER=denofy -e POSTGRES_PASSWORD=try postgres:17-alpine", `git clone ${REPO}`, "cd Denofy", "npm ci --omit=peer", "export DATABASE_URL=postgres://denofy:try@localhost/denofy", "npm start"])}</div>
+<section id="install"><div class="in run"><div><h2>${t.runHead}</h2><p>${t.runLead}</p>${code(["docker run -d --name denofy-try -p 127.0.0.1:5432:5432 \\", "  -e POSTGRES_USER=denofy -e POSTGRES_PASSWORD=try postgres:17-alpine", `git clone ${REPO}`, "cd Denofy", "npm ci --omit=peer", "npm start"])}</div>
 <div><h2>${t.serverHead}</h2><p>${t.serverLead}</p>${code([`git clone ${REPO}`, "sudo sh Denofy/install.sh"])}</div>
+<div class="setup"><h3>${t.setupHead}</h3><p>${t.setupLead}</p><ol>${t.setup.map(([name, head, body, alt]) => `<li>${both(`installer-${name}${l === "de" ? "-de" : ""}`, alt, 1080, 1320)}<h4>${head}</h4><p>${body}</p></li>`).join("")}</ol></div>
 <p class="go"><a class="btn" href="${doc("docs/guide/install.md")}">${t.docs}</a><a class="btn quiet" href="${REPO}">${t.source}</a></p></div></section>
 <section id="state" class="pale"><div class="in split even"><div><h2>${t.stateHead}</h2><p>${t.state} <a href="${doc("ROADMAP.md")}">${t.roadmap}</a></p></div><div><h2>${t.joinHead}</h2><ul class="join">${t.join.map(([name, path]) => `<li><a href="${path ? `${REPO}/${path}` : FORUM}">${name}</a></li>`).join("")}</ul></div></div></section>`);
 }
